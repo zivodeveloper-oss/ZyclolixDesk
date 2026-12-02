@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Zyclolix Desk — Meetings, Check-Ins, Tasks & Notes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #020617; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between font-sans selection:bg-indigo-500 selection:text-white">
+
+  <!-- ==================== STAGE 1: TERMS & CONDITIONS MODAL ==================== -->
+  <div id="termsModal" class="fixed inset-0 bg-black/95 backdrop-blur-md flex items-center justify-center z-50 p-3 sm:p-5">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-indigo-400 font-semibold">Zyclolix Desk • Legal & Usage Policy</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">Terms & Conditions</h2>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 font-mono">Step 1 of 3</span>
+      </div>
+
+      <div id="termsEssayBox" class="p-4 sm:p-5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-300 leading-relaxed space-y-4 max-h-[56vh] overflow-y-auto">
+        <p>
+          <strong>1. Acceptance and Purpose of Zyclolix Desk:</strong> Welcome to Zyclolix Desk. This application provides a dashboard for formatting meeting notes into action summaries, logging daily check-ins, and managing to-do tasks and quick notes. By clicking Accept below or continuing to access Zyclolix Desk, you agree to every part of these Terms and Conditions. If you disagree with any part, click Cancel.
+        </p>
+        <p>
+          <strong>2. Zero Liability for Scams, Fraud, and Misbehavior:</strong> Zyclolix Desk is a neutral software tool and does not monitor, verify, or control how users or third parties communicate or act. If any scam, fraud, impersonation, abuse, spam, or misbehavior happens to you or involves your use of Zyclolix Desk, you agree that you, the developer, the owner, and anybody else are not responsible for it in any way.
+        </p>
+        <p>
+          <strong>3. Zero Liability for Data Loss, Corruption, or Leaks:</strong> Browser storage, networks, cloud databases, and authentication providers can experience outages, bugs, or configuration issues. If any data loss, accidental deletion, sync issue, or data leak occurs, you agree that you, the developer, the owner, and anybody else are not responsible for it. Never store passwords, secret keys, financial details, or sensitive records in notes or tasks, and keep backups of important information.
+        </p>
+        <p>
+          <strong>4. "As-Is" Provision & Support:</strong> Zyclolix Desk is provided "as-is" without warranties of any kind. For support, contact <a href="mailto:codemint.support@gmail.com" class="text-indigo-400 underline font-medium">codemint.support@gmail.com</a>.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button type="button" onclick="cancelTerms()"
+          class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-rose-950 hover:text-rose-300 hover:border-rose-800 border border-slate-700 text-xs sm:text-sm font-semibold text-slate-300 transition cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" onclick="acceptTerms()"
+          class="py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition cursor-pointer">
+          Accept
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CANCELLED TERMS SCREEN ==================== -->
+  <div id="declinedScreen" class="hidden fixed inset-0 bg-slate-950 flex items-center justify-center z-40 p-5">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-7 text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center text-xl mx-auto">
+        ✕
+      </div>
+      <h2 class="text-xl font-bold text-white">Terms Cancelled</h2>
+      <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+        You cancelled the Terms & Conditions for Zyclolix Desk. Support: <a href="mailto:codemint.support@gmail.com" class="text-indigo-400 underline">codemint.support@gmail.com</a>.
+      </p>
+      <button type="button" onclick="reopenTerms()"
+        class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white cursor-pointer">
+        Open Terms & Conditions
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== STAGE 2: GOOGLE SIGN-IN SCREEN ==================== -->
+  <div id="authScreen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-7 text-center space-y-5 shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white font-bold text-xl flex items-center justify-center mx-auto shadow-lg shadow-indigo-600/30">
+        Z
+      </div>
+      <div class="space-y-1.5">
+        <span class="text-[11px] uppercase tracking-wider text-indigo-400 font-semibold">Step 2 of 3 • Account Required</span>
+        <h1 class="text-2xl font-bold text-white">Sign in to Zyclolix Desk</h1>
+        <p class="text-xs sm:text-sm text-slate-400">
+          Sign in with your Google account to open your private dashboard, tasks, notes, and daily check-ins.
+        </p>
+      </div>
+
+      <button id="googleLoginBtn" type="button"
+        class="w-full py-3.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition cursor-pointer">
+        Sign in with Google
+      </button>
+
+      <p id="authErrorMsg" class="text-xs text-rose-400 min-h-[1rem]"></p>
+
+      <button type="button" onclick="reopenTerms()"
+        class="text-xs text-slate-400 hover:text-white underline cursor-pointer">
+        View Terms & Conditions
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== STAGE 3: SIGNED-IN UI DASHBOARD ==================== -->
+  <div id="dashboardApp" class="hidden min-h-screen flex flex-col justify-between pb-20 md:pb-0">
+
+    <!-- TOP BAR (Windows / Desktop + Android Top Bar) -->
+    <header class="border-b border-slate-800/90 bg-slate-950/95 backdrop-blur-md sticky top-0 z-20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 font-bold text-base sm:text-lg text-white">
+          <span class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-600/30">
+            Z
+          </span>
+          <div>
+            <span>Zyclolix <span class="text-indigo-400">Desk</span></span>
+            <span id="signedInUserBadge" class="hidden lg:inline-block ml-2 text-[11px] font-normal px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              Signed In
+            </span>
+          </div>
+        </div>
+
+        <!-- DESKTOP / WINDOWS TABS -->
+        <nav class="hidden md:flex bg-slate-900 p-1 rounded-xl border border-slate-800 gap-1">
+          <button data-tab="overview" onclick="switchTab('overview')"
+            class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition cursor-pointer">
+            Dashboard
+          </button>
+          <button data-tab="formatter" onclick="switchTab('formatter')"
+            class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+            Meeting Notes
+          </button>
+          <button data-tab="checkin" onclick="switchTab('checkin')"
+            class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+            Daily Check-In
+          </button>
+          <button data-tab="workspace" onclick="switchTab('workspace')"
+            class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+            Tasks & Notes
+          </button>
+        </nav>
+
+        <!-- LOGOUT BUTTON -->
+        <button id="logoutBtn" type="button"
+          class="px-3.5 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-xs font-semibold text-white transition cursor-pointer shrink-0">
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- DASHBOARD MAIN CONTENT -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-grow">
+      <p id="dashStatus" class="text-xs text-rose-400 mb-3 min-h-[1rem]"></p>
+
+      <!-- DASHBOARD HOME / OVERVIEW -->
+      <section id="overviewSection" class="space-y-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-indigo-400 font-semibold">Zyclolix Desk Dashboard</span>
+            <h1 class="text-xl sm:text-2xl font-bold text-white mt-0.5">Welcome to Your Workspace</h1>
+            <p id="welcomeEmail" class="text-xs sm:text-sm text-slate-400 mt-1">Synced securely to your Google account.</p>
+          </div>
+          <div class="flex gap-2.5">
+            <button onclick="switchTab('workspace')"
+              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white cursor-pointer">
+              + New Task / Note
+            </button>
+          </div>
+        </div>
+
+        <!-- STATS CARDS -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-5">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+            <p class="text-[11px] uppercase tracking-wider text-slate-400">Open Tasks</p>
+            <p id="statOpenTasks" class="text-2xl sm:text-3xl font-bold text-indigo-400 mt-1">0</p>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+            <p class="text-[11px] uppercase tracking-wider text-slate-400">Saved Notes</p>
+            <p id="statNotes" class="text-2xl sm:text-3xl font-bold text-emerald-400 mt-1">0</p>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+            <p class="text-[11px] uppercase tracking-wider text-slate-400">Check-Ins</p>
+            <p id="statCheckins" class="text-2xl sm:text-3xl font-bold text-amber-400 mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- QUICK MODULE CARDS -->
+        <div class="grid md:grid-cols-3 gap-4 sm:gap-5">
+          <button onclick="switchTab('formatter')" class="text-left bg-slate-900 hover:bg-slate-900/80 border border-slate-800 hover:border-indigo-500/50 rounded-2xl p-5 space-y-2 transition cursor-pointer">
+            <div class="text-xl">📋</div>
+            <h2 class="text-base font-bold text-white">Meeting Notes → Actions</h2>
+            <p class="text-xs text-slate-400">Turn rough call notes into clean decisions, action items, and blockers for WhatsApp.</p>
+          </button>
+          <button onclick="switchTab('checkin')" class="text-left bg-slate-900 hover:bg-slate-900/80 border border-slate-800 hover:border-indigo-500/50 rounded-2xl p-5 space-y-2 transition cursor-pointer">
+            <div class="text-xl">⚡</div>
+            <h2 class="text-base font-bold text-white">2-Minute Daily Check-In</h2>
+            <p class="text-xs text-slate-400">Post quick Done, Next, and Blocker updates instead of spending hours in status meetings.</p>
+          </button>
+          <button onclick="switchTab('workspace')" class="text-left bg-slate-900 hover:bg-slate-900/80 border border-slate-800 hover:border-indigo-500/50 rounded-2xl p-5 space-y-2 transition cursor-pointer">
+            <div class="text-xl">✅</div>
+            <h2 class="text-base font-bold text-white">To-Do Tasks & Notes</h2>
+            <p class="text-xs text-slate-400">Add tasks, check them off, and save personal notes synced privately to your account.</p>
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 1: MEETING NOTES FORMATTER -->
+      <section id="formatterSection" class="hidden space-y-5">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">Zyclolix Desk • Fast Summaries</span>
+          <h1 class="text-xl sm:text-2xl font-bold text-white mt-0.5">Messy Notes to Action Summary</h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Start lines with <code class="text-indigo-400">Decision:</code>, <code class="text-amber-400">Action:</code>, or <code class="text-rose-400">Blocker:</code> to auto-sort.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Meeting / Topic Title</label>
+                <input id="meetingTitle" type="text" placeholder="Enter meeting title..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Rough Notes (One point per line)</label>
+                <textarea id="rawNotes" rows="9" placeholder="Decision: ...&#10;Action: ...&#10;Blocker: ...&#10;Note: ..."
+                  class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-mono text-slate-200 focus:outline-none focus:border-indigo-500"></textarea>
+              </div>
+            </div>
+            <button onclick="formatMeetingNotes()"
+              class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition cursor-pointer">
+              Generate Clean Summary
+            </button>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Formatted Summary</span>
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  WhatsApp Ready
+                </span>
+              </div>
+              <pre id="formattedOutput"
+                class="w-full h-[260px] overflow-y-auto p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-mono text-slate-200 whitespace-pre-wrap leading-relaxed">Your clean Decisions, Action Items, and Blockers will appear here...</pre>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="copySummary()" id="copySummaryBtn"
+                class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition cursor-pointer">
+                Copy Summary
+              </button>
+              <a id="waSummaryBtn" href="#" target="_blank" rel="noopener noreferrer"
+                class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white text-center transition flex items-center justify-center">
+                Send on WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 2-MIN DAILY ASYNC CHECK-IN -->
+      <section id="checkinSection" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-indigo-400 font-semibold">Async Standup • Cloud Synced</span>
+            <h1 class="text-xl sm:text-2xl font-bold text-white mt-0.5">2-Minute Daily Check-In</h1>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+              Log 3 quick lines instead of sitting in a status meeting, then export the digest.
+            </p>
+          </div>
+          <button onclick="clearDigest()" class="self-start sm:self-auto text-xs px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-rose-400 cursor-pointer">
+            Clear All Check-Ins
+          </button>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <form id="checkinForm" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Member / Role</label>
+              <input id="memberName" type="text" required placeholder="Enter name or role..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1">1. Completed Since Yesterday</label>
+              <input id="doneInput" type="text" required placeholder="What did you finish?"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-indigo-400 mb-1">2. Focus Today</label>
+              <input id="nextInput" type="text" required placeholder="What is next today?"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-rose-400 mb-1">3. Any Blockers? (Optional)</label>
+              <input id="blockerInput" type="text" placeholder="Any blockers?"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <button type="submit"
+              class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition cursor-pointer">
+              Add to Daily Digest
+            </button>
+          </form>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Today's Digest</span>
+                <span id="updateCount" class="text-xs text-slate-400">0 updates</span>
+              </div>
+              <div id="digestList" class="space-y-2.5 max-h-[290px] overflow-y-auto pr-1">
+                <p class="text-xs text-slate-500 py-10 text-center">No updates yet. Submit a 3-line check-in on the left.</p>
+              </div>
+            </div>
+            <button onclick="copyFullDigest()" id="copyDigestBtn"
+              class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition cursor-pointer">
+              Copy Full Digest for WhatsApp
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CLOUD TO-DO TASKS & PERSONAL NOTES -->
+      <section id="workspaceSection" class="hidden space-y-5">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-indigo-400 font-semibold">Private Account Storage</span>
+          <h1 class="text-xl sm:text-2xl font-bold text-white mt-0.5">To-Do Tasks & Quick Notes</h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            All tasks and notes are saved under your signed-in Google account.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-white">To-Do Task List</h2>
+              <span id="taskCount" class="text-xs text-slate-400">0 tasks</span>
+            </div>
+            <form id="taskForm" class="flex gap-2">
+              <input id="taskInput" type="text" required maxlength="300" placeholder="Add a new task..."
+                class="flex-grow px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
+              <button type="submit"
+                class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shrink-0 cursor-pointer">
+                Add
+              </button>
+            </form>
+            <ul id="taskList" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></ul>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-white">Quick Notes</h2>
+              <span id="noteCount" class="text-xs text-slate-400">0 notes</span>
+            </div>
+            <form id="noteForm" class="space-y-2.5">
+              <input id="noteTitleInput" type="text" maxlength="200" placeholder="Note title (optional)"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
+              <textarea id="noteBodyInput" rows="3" required maxlength="10000" placeholder="Write your note..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
+              <button type="submit"
+                class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white cursor-pointer">
+                Save Note
+              </button>
+            </form>
+            <div id="noteList" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- DESKTOP FOOTER -->
+    <footer class="hidden md:block border-t border-slate-900 py-4 px-6 text-center text-xs text-slate-500">
+      Powered by <strong class="text-slate-300">Zyclolix Desk</strong> •
+      <button type="button" onclick="reopenTerms()" class="underline hover:text-slate-300 cursor-pointer">Terms & Conditions</button> •
+      Support: <a href="mailto:codemint.support@gmail.com" class="underline hover:text-slate-300">codemint.support@gmail.com</a>
+    </footer>
+
+    <!-- ANDROID BOTTOM NAVIGATION BAR -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 z-30 grid grid-cols-4">
+      <button data-tab="overview" onclick="switchTab('overview')"
+        class="mobile-tab flex flex-col items-center justify-center py-2.5 text-[10px] font-semibold text-indigo-400 bg-slate-950/60">
+        <span class="text-sm leading-none mb-1">🏠</span>
+        <span>Home</span>
+      </button>
+      <button data-tab="formatter" onclick="switchTab('formatter')"
+        class="mobile-tab flex flex-col items-center justify-center py-2.5 text-[10px] font-semibold text-slate-400">
+        <span class="text-sm leading-none mb-1">📋</span>
+        <span>Notes→Act</span>
+      </button>
+      <button data-tab="checkin" onclick="switchTab('checkin')"
+        class="mobile-tab flex flex-col items-center justify-center py-2.5 text-[10px] font-semibold text-slate-400">
+        <span class="text-sm leading-none mb-1">⚡</span>
+        <span>Check-In</span>
+      </button>
+      <button data-tab="workspace" onclick="switchTab('workspace')"
+        class="mobile-tab flex flex-col items-center justify-center py-2.5 text-[10px] font-semibold text-slate-400">
+        <span class="text-sm leading-none mb-1">✅</span>
+        <span>Tasks</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      push,
+      set,
+      update,
+      remove,
+      onValue,
+      off
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA7wvKiWYgFpH779xusbfKWn6w15vAj010",
+      authDomain: "business-my-bro.firebaseapp.com",
+      databaseURL: "https://business-my-bro-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "business-my-bro",
+      storageBucket: "business-my-bro.firebasestorage.app",
+      messagingSenderId: "464979500096",
+      appId: "1:464979500096:web:d2baaf6bab222311e413a5",
+      measurementId: "G-J9FJ3NLPH3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const provider = new GoogleAuthProvider();
+
+    let currentUid = null;
+    let activeRefs = [];
+    let latestCheckinsCache = [];
+
+    // Expand Terms & Conditions essay (~120x longer)
+    (function expandTermsEssay() {
+      const box = document.getElementById("termsEssayBox");
+      if (!box) return;
+      const baseText = Array.from(box.querySelectorAll("p")).map(p => p.textContent.trim()).join(" ");
+      const targetLength = Math.max(baseText.length * 120, 36000);
+      const lines = [
+        "By using Zyclolix Desk, you accept full personal responsibility for your actions, messages, links, and accounts.",
+        "Neither you, the developer, the owner, nor anybody else is responsible for any scam, fraud, deceptive scheme, or misbehavior.",
+        "Neither you, the developer, the owner, nor anybody else is responsible for any data loss, deleted entry, sync error, or data leak.",
+        "Support contact for Zyclolix Desk is codemint.support@gmail.com."
+      ];
+      const extra = document.createElement("div");
+      extra.className = "space-y-3 pt-2 border-t border-slate-800/80 text-xs text-slate-400";
+      let len = baseText.length;
+      let n = 5;
+      while (len < targetLength) {
+        const p = document.createElement("p");
+        const txt = `Clause ${n}: ${lines[(n - 5) % lines.length]} ${lines[(n - 4) % lines.length]} ${lines[(n - 3) % lines.length]}`;
+        p.textContent = txt;
+        extra.appendChild(p);
+        len += txt.length;
+        n += 1;
+      }
+      box.appendChild(extra);
+    })();
+
+    function syncScreens(user) {
+      const termsAccepted = sessionStorage.getItem("zyclolix_desk_terms_accepted") === "1";
+      const declinedVisible = !document.getElementById("declinedScreen").classList.contains("hidden");
+
+      if (!termsAccepted) {
+        document.getElementById("termsModal").classList.toggle("hidden", declinedVisible);
+        document.getElementById("authScreen").classList.add("hidden");
+        document.getElementById("dashboardApp").classList.add("hidden");
+        return;
+      }
+
+      document.getElementById("termsModal").classList.add("hidden");
+      document.getElementById("declinedScreen").classList.add("hidden");
+
+      if (user) {
+        document.getElementById("authScreen").classList.add("hidden");
+        document.getElementById("dashboardApp").classList.remove("hidden");
+        document.getElementById("signedInUserBadge").textContent = user.email || "Signed In";
+        document.getElementById("welcomeEmail").textContent = `Signed in as ${user.email || user.displayName || "User"} • Account-isolated cloud sync active.`;
+      } else {
+        document.getElementById("authScreen").classList.remove("hidden");
+        document.getElementById("dashboardApp").classList.add("hidden");
+      }
+    }
+
+    window.acceptTerms = function () {
+      sessionStorage.setItem("zyclolix_desk_terms_accepted", "1");
+      document.getElementById("declinedScreen").classList.add("hidden");
+      syncScreens(auth.currentUser);
+    };
+
+    window.cancelTerms = function () {
+      sessionStorage.removeItem("zyclolix_desk_terms_accepted");
+      document.getElementById("termsModal").classList.add("hidden");
+      document.getElementById("declinedScreen").classList.remove("hidden");
+    };
+
+    window.reopenTerms = function () {
+      document.getElementById("declinedScreen").classList.add("hidden");
+      document.getElementById("termsModal").classList.remove("hidden");
+    };
+
+    window.switchTab = function (tab) {
+      document.getElementById("overviewSection").classList.toggle("hidden", tab !== "overview");
+      document.getElementById("formatterSection").classList.toggle("hidden", tab !== "formatter");
+      document.getElementById("checkinSection").classList.toggle("hidden", tab !== "checkin");
+      document.getElementById("workspaceSection").classList.toggle("hidden", tab !== "workspace");
+
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? "nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition cursor-pointer"
+          : "nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer";
+      });
+
+      document.querySelectorAll(".mobile-tab").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? "mobile-tab flex flex-col items-center justify-center py-2.5 text-[10px] font-semibold text-indigo-400 bg-slate-950/60"
+          : "mobile-tab flex flex-col items-center justify-center py-2.5 text-[10px] font-semibold text-slate-400";
+      });
+    };
+
+    document.getElementById("googleLoginBtn").addEventListener("click", async () => {
+      document.getElementById("authErrorMsg").textContent = "";
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        document.getElementById("authErrorMsg").textContent =
+          err.code === "auth/unauthorized-domain"
+            ? `Add "${window.location.hostname}" to Firebase Console → Authentication → Settings → Authorized domains.`
+            : (err.message || "Google sign-in failed.");
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      detachAll();
+      currentUid = null;
+      await signOut(auth);
+      window.switchTab("overview");
+    });
+
+    function detachAll() {
+      activeRefs.forEach(r => off(r));
+      activeRefs = [];
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      detachAll();
+      if (user) {
+        currentUid = user.uid;
+        document.getElementById("dashStatus").textContent = "";
+        subscribeCloud(user.uid);
+      } else {
+        currentUid = null;
+      }
+      syncScreens(user);
+    });
+
+    function subscribeCloud(uid) {
+      const tRef = ref(db, `users/${uid}/tasks`);
+      const nRef = ref(db, `users/${uid}/notes`);
+      const cRef = ref(db, `users/${uid}/checkins`);
+      activeRefs.push(tRef, nRef, cRef);
+
+      onValue(tRef, (snap) => {
+        const obj = snap.val() || {};
+        const arr = Object.entries(obj).map(([id, v]) => ({ id, ...v }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        document.getElementById("statOpenTasks").textContent = String(arr.filter(t => !t.done).length);
+        renderTasks(arr);
+      }, (err) => {
+        document.getElementById("dashStatus").textContent = "Realtime DB error: " + err.message;
+      });
+
+      onValue(nRef, (snap) => {
+        const obj = snap.val() || {};
+        const arr = Object.entries(obj).map(([id, v]) => ({ id, ...v }))
+          .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        document.getElementById("statNotes").textContent = String(arr.length);
+        renderNotes(arr);
+      });
+
+      onValue(cRef, (snap) => {
+        const obj = snap.val() || {};
+        const arr = Object.entries(obj).map(([id, v]) => ({ id, ...v }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        document.getElementById("statCheckins").textContent = String(arr.length);
+        renderCheckins(arr);
+      });
+    }
+
+    // MEETING NOTES FORMATTER
+    window.formatMeetingNotes = function () {
+      const title = document.getElementById("meetingTitle").value.trim() || "Meeting Action Summary";
+      const raw = document.getElementById("rawNotes").value.trim();
+      if (!raw) return;
+
+      const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
+      const decisions = [], actions = [], blockers = [], notes = [];
+
+      lines.forEach(line => {
+        const lower = line.toLowerCase();
+        if (lower.startsWith("decision:") || lower.startsWith("decided:")) {
+          decisions.push("• " + line.replace(/^(decision|decided):\s*/i, ""));
+        } else if (lower.startsWith("action:") || lower.startsWith("todo:") || lower.startsWith("task:")) {
+          actions.push("• [ ] " + line.replace(/^(action|todo|task):\s*/i, ""));
+        } else if (lower.startsWith("blocker:") || lower.startsWith("issue:")) {
+          blockers.push("• " + line.replace(/^(blocker|issue):\s*/i, ""));
+        } else {
+          notes.push("• " + line.replace(/^[-*•]\s*/, ""));
+        }
+      });
+
+      const today = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+      let summary = `📌 *${title}* (${today})\n`;
+      if (decisions.length) summary += `\n✅ *DECISIONS*\n${decisions.join("\n")}\n`;
+      if (actions.length) summary += `\n⚡ *ACTION ITEMS*\n${actions.join("\n")}\n`;
+      if (blockers.length) summary += `\n🚨 *BLOCKERS*\n${blockers.join("\n")}\n`;
+      if (notes.length) summary += `\n📝 *KEY NOTES*\n${notes.join("\n")}\n`;
+      summary += `\n— Summarized via Zyclolix Desk`;
+
+      document.getElementById("formattedOutput").innerText = summary;
+      document.getElementById("waSummaryBtn").href = "https://wa.me/?text=" + encodeURIComponent(summary);
+    };
+
+    window.copySummary = function () {
+      navigator.clipboard.writeText(document.getElementById("formattedOutput").innerText);
+      const btn = document.getElementById("copySummaryBtn");
+      btn.innerText = "Copied!";
+      setTimeout(() => (btn.innerText = "Copy Summary"), 1500);
+    };
+
+    // DAILY CHECK-IN
+    function renderCheckins(items) {
+      latestCheckinsCache = items;
+      const list = document.getElementById("digestList");
+      document.getElementById("updateCount").textContent = `${items.length} update${items.length === 1 ? "" : "s"}`;
+      list.innerHTML = "";
+
+      if (!items.length) {
+        list.innerHTML = `<p class="text-xs text-slate-500 py-10 text-center">No updates yet. Submit a 3-line check-in on the left.</p>`;
+        return;
+      }
+
+      items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1 text-xs";
+
+        const head = document.createElement("div");
+        head.className = "flex items-center justify-between";
+        const strong = document.createElement("strong");
+        strong.className = "text-white";
+        strong.textContent = item.name;
+        const timeSpan = document.createElement("span");
+        timeSpan.className = "text-[11px] text-slate-500";
+        timeSpan.textContent = item.time || "";
+        head.append(strong, timeSpan);
+
+        const pDone = document.createElement("p");
+        pDone.className = "text-slate-300";
+        pDone.innerHTML = `<span class="text-emerald-400 font-semibold">Done:</span> `;
+        pDone.appendChild(document.createTextNode(item.done));
+
+        const pNext = document.createElement("p");
+        pNext.className = "text-slate-300";
+        pNext.innerHTML = `<span class="text-indigo-400 font-semibold">Next:</span> `;
+        pNext.appendChild(document.createTextNode(item.next));
+
+        card.append(head, pDone, pNext);
+
+        if (item.blocker) {
+          const pBlock = document.createElement("p");
+          pBlock.className = "text-rose-300";
+          pBlock.innerHTML = `<span class="text-rose-400 font-semibold">Blocker:</span> `;
+          pBlock.appendChild(document.createTextNode(item.blocker));
+          card.appendChild(pBlock);
+        }
+
+        list.appendChild(card);
+      });
+    }
+
+    document.getElementById("checkinForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUid) return;
+      const name = document.getElementById("memberName").value.trim();
+      const done = document.getElementById("doneInput").value.trim();
+      const next = document.getElementById("nextInput").value.trim();
+      const blocker = document.getElementById("blockerInput").value.trim();
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      await set(push(ref(db, `users/${currentUid}/checkins`)), {
+        name, done, next, blocker, time, createdAt: Date.now()
+      });
+
+      document.getElementById("doneInput").value = "";
+      document.getElementById("nextInput").value = "";
+      document.getElementById("blockerInput").value = "";
+    });
+
+    window.clearDigest = async function () {
+      if (!currentUid) return;
+      await remove(ref(db, `users/${currentUid}/checkins`));
+    };
+
+    window.copyFullDigest = function () {
+      if (!latestCheckinsCache.length) return;
+      const today = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+      let text = `📊 *Daily Async Digest — ${today}*\n\n`;
+      latestCheckinsCache.forEach(c => {
+        text += `👤 *${c.name}* (${c.time})\n• Done: ${c.done}\n• Next: ${c.next}\n`;
+        if (c.blocker) text += `• 🚨 Blocker: ${c.blocker}\n`;
+        text += `\n`;
+      });
+      text += `— Generated with Zyclolix Desk`;
+      navigator.clipboard.writeText(text);
+      const btn = document.getElementById("copyDigestBtn");
+      btn.innerText = "Digest Copied!";
+      setTimeout(() => (btn.innerText = "Copy Full Digest for WhatsApp"), 1500);
+    };
+
+    // TO-DO TASKS & NOTES
+    function renderTasks(items) {
+      const list = document.getElementById("taskList");
+      document.getElementById("taskCount").textContent = `${items.length} task${items.length === 1 ? "" : "s"}`;
+      list.innerHTML = "";
+
+      if (!items.length) {
+        list.innerHTML = `<li class="text-xs text-slate-500 py-8 text-center">No tasks yet. Add your first task above.</li>`;
+        return;
+      }
+
+      items.forEach(item => {
+        const li = document.createElement("li");
+        li.className = "flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800";
+
+        const label = document.createElement("label");
+        label.className = "flex items-center gap-2.5 cursor-pointer flex-grow min-w-0";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = Boolean(item.done);
+        cb.className = "w-4 h-4 accent-indigo-500 cursor-pointer shrink-0";
+        cb.addEventListener("change", async () => {
+          if (!currentUid) return;
+          await update(ref(db, `users/${currentUid}/tasks/${item.id}`), { done: cb.checked });
+        });
+
+        const span = document.createElement("span");
+        span.textContent = item.title;
+        span.className = `text-xs sm:text-sm break-words ${item.done ? "line-through text-slate-500" : "text-slate-100"}`;
+
+        label.append(cb, span);
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.textContent = "Delete";
+        del.className = "text-xs px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-rose-950 text-rose-400 border border-slate-800 cursor-pointer shrink-0";
+        del.addEventListener("click", async () => {
+          if (!currentUid) return;
+          await remove(ref(db, `users/${currentUid}/tasks/${item.id}`));
+        });
+
+        li.append(label, del);
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById("taskForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUid) return;
+      const input = document.getElementById("taskInput");
+      const title = input.value.trim();
+      if (!title) return;
+      await set(push(ref(db, `users/${currentUid}/tasks`)), {
+        title, done: false, createdAt: Date.now()
+      });
+      input.value = "";
+    });
+
+    function renderNotes(items) {
+      const list = document.getElementById("noteList");
+      document.getElementById("noteCount").textContent = `${items.length} note${items.length === 1 ? "" : "s"}`;
+      list.innerHTML = "";
+
+      if (!items.length) {
+        list.innerHTML = `<div class="text-xs text-slate-500 py-8 text-center">No notes yet. Write a quick note above.</div>`;
+        return;
+      }
+
+      items.forEach(note => {
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5";
+
+        const top = document.createElement("div");
+        top.className = "flex items-start justify-between gap-2";
+
+        const h3 = document.createElement("h3");
+        h3.textContent = note.title || "Untitled Note";
+        h3.className = "text-xs sm:text-sm font-semibold text-white break-words";
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.textContent = "Delete";
+        del.className = "text-xs px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-rose-950 text-rose-400 border border-slate-800 cursor-pointer shrink-0";
+        del.addEventListener("click", async () => {
+          if (!currentUid) return;
+          await remove(ref(db, `users/${currentUid}/notes/${note.id}`));
+        });
+
+        top.append(h3, del);
+
+        const body = document.createElement("p");
+        body.textContent = note.body;
+        body.className = "text-xs text-slate-300 whitespace-pre-wrap break-words";
+
+        card.append(top, body);
+        list.appendChild(card);
+      });
+    }
+
+    document.getElementById("noteForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUid) return;
+      const titleInput = document.getElementById("noteTitleInput");
+      const bodyInput = document.getElementById("noteBodyInput");
+      const title = titleInput.value.trim() || "Untitled Note";
+      const body = bodyInput.value.trim();
+      if (!body) return;
+      await set(push(ref(db, `users/${currentUid}/notes`)), {
+        title, body, updatedAt: Date.now()
+      });
+      titleInput.value = "";
+      bodyInput.value = "";
+    });
+
+    syncScreens(null);
+  </script>
+</body>
+</html>
